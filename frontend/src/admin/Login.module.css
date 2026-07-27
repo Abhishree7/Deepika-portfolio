@@ -1,0 +1,36 @@
+.wrap {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-ink-deep);
+  padding: 24px;
+}
+
+.form {
+  width: 100%;
+  max-width: 380px;
+}
+
+.title {
+  margin-bottom: 24px;
+}
+
+.backLink {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.backLink:hover {
+  color: var(--color-navy);
+}
+
+.error {
+  color: #b3261e;
+  font-size: 0.9rem;
+  margin: -8px 0 16px;
+}

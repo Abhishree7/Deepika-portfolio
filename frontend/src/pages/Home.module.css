@@ -1,0 +1,55 @@
+.hero {
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-ink-deep);
+}
+
+.heroImg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.introRow {
+  max-width: 780px;
+}
+
+.name {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.credentials {
+  color: var(--color-navy-soft);
+  font-weight: 600;
+  margin-bottom: 1em;
+}
+
+.tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--color-ink);
+}
+
+.welcome {
+  color: var(--color-text-muted);
+  font-size: 1.05rem;
+}
+
+.areasSection {
+  background: var(--color-paper-dim);
+}
+
+.areasGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.areaCard {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--color-ink);
+  text-align: center;
+}

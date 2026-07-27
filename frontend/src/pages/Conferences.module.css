@@ -1,0 +1,59 @@
+.tabs {
+  margin: 28px 0 8px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.item {
+  padding: 24px 28px;
+}
+
+.itemHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.itemTitle {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.date {
+  color: var(--color-gold);
+  font-weight: 700;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.meta {
+  color: var(--color-navy-soft);
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 8px 0 0;
+}
+
+.description {
+  color: var(--color-text-muted);
+  margin: 10px 0 0;
+}
+
+.images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.images img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+}

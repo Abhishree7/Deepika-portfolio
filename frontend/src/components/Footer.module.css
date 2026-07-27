@@ -1,0 +1,22 @@
+.footer {
+  margin-top: auto;
+  background: var(--color-ink-deep);
+  color: rgba(255, 255, 255, 0.85);
+  padding: 40px 0;
+}
+
+.inner {
+  text-align: center;
+}
+
+.inner p {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+}
+
+.muted {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.55);
+}
