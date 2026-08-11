@@ -12,6 +12,32 @@ import {
 import { assetUrl } from "../api/client";
 import type { Conference, ConferenceType } from "../api/types";
 
+const removeButtonStyle = {
+  position: "absolute" as const,
+  top: -6,
+  right: -6,
+  background: "#b3261e",
+  color: "white",
+  border: "none",
+  borderRadius: "50%",
+  width: 20,
+  height: 20,
+  cursor: "pointer",
+};
+
+const uploadTileStyle = {
+  width: 90,
+  height: 90,
+  border: "1px dashed #ccc",
+  borderRadius: 6,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  cursor: "pointer",
+  fontSize: 12,
+  color: "#5c6270",
+};
+
 const emptyForm = {
   type: "poster" as ConferenceType,
   title: "",
@@ -33,14 +59,20 @@ export function ConferencesAdmin() {
   const [editingId, setEditingId] = useState<number | "new" | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [uploadingFor, setUploadingFor] = useState<number | null>(null);
+  const [newImages, setNewImages] = useState<File[]>([]);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin-conferences"] });
 
   const createMutation = useMutation({
     mutationFn: createConference,
-    onSuccess: () => {
+    onSuccess: async (created) => {
+      for (const file of newImages) {
+        const url = await uploadFile(file);
+        await addConferenceImage(created.id, url, "");
+      }
       invalidate();
       setEditingId(null);
+      setNewImages([]);
     },
   });
   const updateMutation = useMutation({
@@ -74,6 +106,7 @@ export function ConferencesAdmin() {
     } else {
       setEditingId("new");
       setForm(emptyForm);
+      setNewImages([]);
     }
   };
 
@@ -192,6 +225,69 @@ export function ConferencesAdmin() {
               Published
             </label>
           </div>
+
+          <div className="form-field">
+            <label>Images</label>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 6 }}>
+              {editingId === "new" &&
+                newImages.map((file, index) => (
+                  <div key={index} style={{ position: "relative" }}>
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt=""
+                      style={{ width: 90, height: 90, objectFit: "cover", borderRadius: 6 }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setNewImages((prev) => prev.filter((_, i) => i !== index))}
+                      style={removeButtonStyle}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+
+              {typeof editingId === "number" &&
+                conferences
+                  ?.find((c) => c.id === editingId)
+                  ?.images.map((img) => (
+                    <div key={img.id} style={{ position: "relative" }}>
+                      <img
+                        src={assetUrl(img.file_path) ?? undefined}
+                        alt=""
+                        style={{ width: 90, height: 90, objectFit: "cover", borderRadius: 6 }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => deleteImageMutation.mutate({ conferenceId: editingId, imageId: img.id })}
+                        style={removeButtonStyle}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+
+              <label style={uploadTileStyle}>
+                {uploadingFor === editingId ? "…" : "+ Image"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  style={{ display: "none" }}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (editingId === "new") {
+                      setNewImages((prev) => [...prev, file]);
+                    } else if (typeof editingId === "number") {
+                      handleImageUpload(editingId, file);
+                    }
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+
           <button className="btn btn-primary" type="submit">
             Save
           </button>{" "}
@@ -224,59 +320,37 @@ export function ConferencesAdmin() {
               </div>
             </div>
 
-            <div style={{ marginTop: 14, display: "flex", gap: 10, flexWrap: "wrap" }}>
-              {conf.images.map((img) => (
-                <div key={img.id} style={{ position: "relative" }}>
-                  <img
-                    src={assetUrl(img.file_path) ?? undefined}
-                    alt=""
-                    style={{ width: 90, height: 90, objectFit: "cover", borderRadius: 6 }}
-                  />
-                  <button
-                    onClick={() => deleteImageMutation.mutate({ conferenceId: conf.id, imageId: img.id })}
-                    style={{
-                      position: "absolute",
-                      top: -6,
-                      right: -6,
-                      background: "#b3261e",
-                      color: "white",
-                      border: "none",
-                      borderRadius: "50%",
-                      width: 20,
-                      height: 20,
-                      cursor: "pointer",
+            {editingId !== conf.id && (
+              <div style={{ marginTop: 14, display: "flex", gap: 10, flexWrap: "wrap" }}>
+                {conf.images.map((img) => (
+                  <div key={img.id} style={{ position: "relative" }}>
+                    <img
+                      src={assetUrl(img.file_path) ?? undefined}
+                      alt=""
+                      style={{ width: 90, height: 90, objectFit: "cover", borderRadius: 6 }}
+                    />
+                    <button
+                      onClick={() => deleteImageMutation.mutate({ conferenceId: conf.id, imageId: img.id })}
+                      style={removeButtonStyle}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                <label style={uploadTileStyle}>
+                  {uploadingFor === conf.id ? "…" : "+ Image"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: "none" }}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleImageUpload(conf.id, file);
                     }}
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-              <label
-                style={{
-                  width: 90,
-                  height: 90,
-                  border: "1px dashed #ccc",
-                  borderRadius: 6,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  fontSize: 12,
-                  color: "#5c6270",
-                }}
-              >
-                {uploadingFor === conf.id ? "…" : "+ Image"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  style={{ display: "none" }}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) handleImageUpload(conf.id, file);
-                  }}
-                />
-              </label>
-            </div>
+                  />
+                </label>
+              </div>
+            )}
           </div>
         ))}
       </div>
